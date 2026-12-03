@@ -4,3 +4,6 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 120
+
+[tool.ruff.lint]
+ignore = ["E402"]  # sys.path tweaks before imports are intentional
