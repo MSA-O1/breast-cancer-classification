@@ -1,5 +1,7 @@
 # Breast Cancer Classification: Decision Tree (from scratch) vs SVM
 
+[![CI](https://github.com/MSA-O1/breast-cancer-classification/actions/workflows/ci.yml/badge.svg)](https://github.com/MSA-O1/breast-cancer-classification/actions/workflows/ci.yml) **[Live demo](https://huggingface.co/spaces/haidymaher/breast-cancer-classifier)**
+
 Classifying tumours as malignant or benign on the Breast Cancer Wisconsin (Diagnostic) dataset
 (569 samples, 30 features; loaded via `sklearn.datasets.load_breast_cancer`).
 
@@ -28,7 +30,7 @@ Takeaways:
 - Single hold-out scores are noisy on 114 test samples, so the CV column is the one to trust.
 
 ## Demo app
-A Streamlit app (`app/streamlit_app.py`) serves the tuned SVM: pick a dataset example or upload a CSV, get P(malignant),
+The live demo runs on a free Hugging Face Space (Gradio, `app/gradio_app.py`, auto-deployed from `main` by CI). A Streamlit version (`app/streamlit_app.py`, also used for the Docker image) serves the tuned SVM: pick a dataset example or upload a CSV, get P(malignant),
 a per-feature contribution chart (exact SHAP values for a linear model), and an adjustable decision threshold.
 The default threshold (0.08) is tuned on out-of-fold probabilities to catch 99% of malignant cases, trading extra false alarms for fewer missed cancers.
 Educational demo only; not a medical device.
@@ -38,7 +40,7 @@ pip install -r requirements.txt
 python scripts/train.py
 streamlit run app/streamlit_app.py
 ```
-Or with Docker: `docker build -t bc-app . && docker run -p 8501:8501 bc-app`
+Or with Docker (Streamlit): `docker build -t bc-app . && docker run -p 8501:8501 bc-app`
 
 ## CI
 GitHub Actions (`.github/workflows/ci.yml`) runs on every push: ruff lint, pytest (scratch tree/forest vs scikit-learn, model sanity),
