@@ -26,3 +26,6 @@ pip install -r requirements.txt
 cd src && python run_experiments.py
 ```
 The from-scratch tree is intentionally simple (O(n^2 d) split search), so the run takes a few minutes.
+
+## License
+MIT, see [LICENSE](LICENSE).
