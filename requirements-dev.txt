@@ -1,4 +1,4 @@
 pytest
 pytest-cov
-ruff
+ruff==0.9.6
 gradio==6.20.0

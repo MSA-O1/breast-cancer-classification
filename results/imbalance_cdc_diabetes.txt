@@ -1,0 +1,7 @@
+CDC Diabetes hold-out (50736 rows, 13.9% diabetes). Cut-off tuned on out-of-fold predictions of the training split for 80% recall.
+
+                                  Model ROC-AUC PR-AUC Recall @0.5 Tuned cut-off Recall @tuned Precision @tuned F2 @tuned Flagged @tuned
+                    Logistic regression   0.826  0.407       0.161         0.124         0.819            0.299     0.608          38.2%
+    Logistic regression + class weights   0.827  0.406       0.781         0.464         0.818            0.300     0.608          38.0%
+                Hist. gradient boosting   0.834  0.434       0.163         0.134         0.818            0.304     0.611          37.4%
+Hist. gradient boosting + class weights   0.834  0.434       0.808         0.493         0.816            0.306     0.612          37.1%

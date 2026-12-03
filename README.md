@@ -60,8 +60,26 @@ Takeaways:
 - Bagging my own trees into a random forest lifts accuracy or AUC over a single tree on every dataset, and matches scikit-learn's forest.
 - On the small, nearly linearly separable breast-cancer data a scaled linear SVM is best or tied; on Original the from-scratch forest ties it.
 - On the large survey data, accuracy is about 86% for every model because 86% of people are healthy, so ROC-AUC and recall are the numbers to read.
-  Gradient boosting and the ensembles tie at about 0.83 AUC, and recall at the default 0.5 cutoff is low (3-21%), which motivates the imbalance work below.
+  Gradient boosting and the ensembles tie at about 0.83 AUC, and recall at the default 0.5 cutoff is low (3-21%), which the imbalance section below addresses.
 - Single hold-out scores are noisy, so the CV columns are the ones to trust. Data: UCI Machine Learning Repository (Original and CDC Diabetes); Diagnostic via scikit-learn.
+
+### Handling class imbalance (CDC Diabetes, 13.9% positive)
+Accuracy is meaningless here (a model that says "healthy" for everyone gets 86%), so I compare class weights and a tuned decision threshold with
+ROC-AUC, PR-AUC and recall/precision on the diabetes class. The cut-off is chosen on out-of-fold predictions inside the training split for 80% recall,
+then evaluated on a 50,736-row hold-out it never saw (`src/imbalance_experiments.py`).
+
+| Model | ROC-AUC | PR-AUC | Recall @0.5 | Tuned cut-off | Recall @tuned | Precision @tuned | F2 @tuned | Flagged @tuned |
+|---|---|---|---|---|---|---|---|---|
+| Logistic regression | 0.826 | 0.407 | 0.161 | 0.124 | 0.819 | 0.299 | 0.608 | 38.2% |
+| Logistic regression + class weights | 0.827 | 0.406 | 0.781 | 0.464 | 0.818 | 0.300 | 0.608 | 38.0% |
+| Hist. gradient boosting | 0.834 | 0.434 | 0.163 | 0.134 | 0.818 | 0.304 | 0.611 | 37.4% |
+| Hist. gradient boosting + class weights | 0.834 | 0.434 | 0.808 | 0.493 | 0.816 | 0.306 | 0.612 | 37.1% |
+
+- At the default 0.5 cut-off the unweighted models catch only about 16% of diabetes cases; class weights alone lift that to 78-81%.
+- A tuned cut-off reaches the same operating point (about 82% recall, 30% precision, 37% of people flagged) and generalises: the 80% target chosen on training predictions gave 82% on unseen data.
+- ROC-AUC and PR-AUC do not change with class weights, so weighting and threshold tuning move the operating point along the same ranking and do not improve the ranking itself.
+  Gradient boosting ranks best (PR-AUC 0.434 against 0.406 for logistic regression), against a no-skill PR-AUC of 0.139.
+- Cost of 82% recall: roughly 7 of every 10 flagged people do not have diabetes, which is acceptable for a first-stage screening test but not for a diagnosis.
 
 ## Demo app
 The live demo runs on a free Hugging Face Space (Gradio, `app/gradio_app.py`, auto-deployed from `main` by CI). A Streamlit version (`app/streamlit_app.py`, also used for the Docker image) serves the tuned SVM: pick a dataset example or upload a CSV, get P(malignant),

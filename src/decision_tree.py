@@ -132,7 +132,7 @@ class Subsample(ClassifierMixin, BaseEstimator):
         X, y = np.asarray(X), np.asarray(y)
         rng = np.random.default_rng(self.random_state)
         if len(y) > self.n_samples:
-            idx = np.concatenate([rng.choice(np.flatnonzero(y == c), int(round(self.n_samples * np.mean(y == c))),
+            idx = np.concatenate([rng.choice(np.flatnonzero(y == c), round(self.n_samples * np.mean(y == c)),
                                              replace=False) for c in np.unique(y)])
             X, y = X[idx], y[idx]
         self.estimator.fit(X, y)
