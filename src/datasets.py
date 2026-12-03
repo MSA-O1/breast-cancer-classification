@@ -1,5 +1,6 @@
-"""Dataset loaders. Labels are encoded as 0 = malignant, 1 = benign everywhere."""
+"""Dataset loaders. Labels are encoded so that 0 = the condition of interest (malignant / diabetes), 1 = the other class."""
 import os
+import urllib.request
 
 import pandas as pd
 from sklearn.datasets import load_breast_cancer
@@ -26,4 +27,25 @@ def load_wisconsin_original():
     return d.drop(columns=["id", "class"]), y, d["id"]
 
 
-DATASETS = {"wdbc": load_wdbc, "wisconsin_original": load_wisconsin_original}
+CDC_URL = "https://archive.ics.uci.edu/static/public/891/data.csv"
+
+
+def load_cdc_diabetes():
+    """CDC Diabetes Health Indicators (UCI id 891): 253,680 survey rows, 21 features, 13.9 % have diabetes.
+
+    The 13.5 MB CSV is downloaded from UCI on first use and cached in data/ (git-ignored).
+    """
+    path = os.path.join(DATA_DIR, "cdc_diabetes.csv")
+    if not os.path.exists(path):
+        os.makedirs(DATA_DIR, exist_ok=True)
+        urllib.request.urlretrieve(CDC_URL, path)
+    d = pd.read_csv(path)
+    y = (d["Diabetes_binary"] == 0).astype(int)  # 1 diabetes -> 0 (condition of interest), 0 healthy -> 1
+    return d.drop(columns=["ID", "Diabetes_binary"]), y, None
+
+
+DATASETS = {
+    "wdbc": {"load": load_wdbc, "names": ["malignant", "benign"]},
+    "wisconsin_original": {"load": load_wisconsin_original, "names": ["malignant", "benign"]},
+    "cdc_diabetes": {"load": load_cdc_diabetes, "names": ["diabetes", "no diabetes"]},
+}

@@ -1,16 +1,15 @@
 dataset: wisconsin_original (699 samples, 9 features)
-tree params: {'clf__max_depth': 4, 'clf__min_samples_split': 2}
-svm params: {'clf__C': 0.1, 'clf__kernel': 'linear'}
+tree {'clf__max_depth': 4, 'clf__min_samples_split': 2} | svm {'clf__C': 0.1, 'clf__kernel': 'linear'}
 
-                                 Model CV accuracy (5-fold) CV malignant recall CV F1 Hold-out accuracy
-           From-scratch tree (depth 3)      0.930 +/- 0.005               0.917 0.946             0.933
-                  sklearn tree (tuned)      0.939 +/- 0.006               0.932 0.953             0.940
-From-scratch random forest (100 trees)      0.964 +/- 0.009               0.960 0.972             0.948
-                 sklearn random forest      0.960 +/- 0.014               0.944 0.969             0.933
-             sklearn gradient boosting      0.954 +/- 0.012               0.948 0.965             0.940
-                           SVM (tuned)      0.966 +/- 0.007               0.954 0.973             0.955
-           Soft voting (SVM + RF + GB)      0.964 +/- 0.010               0.952 0.972             0.948
-    Stacking (SVM + RF + GB -> LogReg)      0.964 +/- 0.010               0.952 0.972             0.948
+                                 Model CV accuracy (5-fold) CV malignant recall CV ROC-AUC Hold-out accuracy
+           From-scratch tree (depth 3)      0.930 +/- 0.005               0.917      0.949             0.933
+                  sklearn tree (tuned)      0.939 +/- 0.006               0.932      0.944             0.940
+From-scratch random forest (100 trees)      0.964 +/- 0.009               0.960      0.992             0.948
+                 sklearn random forest      0.960 +/- 0.014               0.944      0.992             0.933
+             sklearn gradient boosting      0.954 +/- 0.012               0.948      0.992             0.940
+                           SVM (tuned)      0.966 +/- 0.007               0.954      0.994             0.955
+           Soft voting (SVM + RF + GB)      0.964 +/- 0.010               0.952      0.993             0.948
+    Stacking (SVM + RF + GB -> LogReg)      0.964 +/- 0.010               0.952      0.993             0.948
 
 == From-scratch tree (depth 3)
               precision    recall  f1-score   support

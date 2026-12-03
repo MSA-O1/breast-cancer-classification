@@ -1,0 +1,93 @@
+dataset: cdc_diabetes (253680 samples, 21 features)
+tree {'clf__max_depth': 5}
+
+                                                Model CV accuracy (5-fold) CV diabetes recall CV ROC-AUC Hold-out accuracy
+          From-scratch tree (depth 3, 20k-row subset)      0.861 +/- 0.001              0.032      0.776             0.862
+From-scratch random forest (50 trees, 20k-row subset)      0.863 +/- 0.001              0.031      0.817             0.862
+                                 sklearn tree (tuned)      0.865 +/- 0.001              0.101      0.805             0.863
+                                sklearn random forest      0.866 +/- 0.001              0.101      0.827             0.865
+                      sklearn hist. gradient boosting      0.867 +/- 0.000              0.160      0.830             0.867
+                         Logistic regression (scaled)      0.864 +/- 0.000              0.156      0.822             0.863
+                          Soft voting (LR + RF + HGB)      0.867 +/- 0.000              0.134      0.829             0.867
+                   Stacking (LR + RF + HGB -> LogReg)      0.866 +/- 0.001              0.211      0.829             0.866
+
+== From-scratch tree (depth 3, 20k-row subset)
+              precision    recall  f1-score   support
+
+    diabetes       0.52      0.16      0.24      7069
+ no diabetes       0.88      0.98      0.92     43667
+
+    accuracy                           0.86     50736
+   macro avg       0.70      0.57      0.58     50736
+weighted avg       0.83      0.86      0.83     50736
+
+== From-scratch random forest (50 trees, 20k-row subset)
+              precision    recall  f1-score   support
+
+    diabetes       0.64      0.03      0.05      7069
+ no diabetes       0.86      1.00      0.93     43667
+
+    accuracy                           0.86     50736
+   macro avg       0.75      0.51      0.49     50736
+weighted avg       0.83      0.86      0.80     50736
+
+== sklearn tree (tuned)
+              precision    recall  f1-score   support
+
+    diabetes       0.57      0.08      0.14      7069
+ no diabetes       0.87      0.99      0.93     43667
+
+    accuracy                           0.86     50736
+   macro avg       0.72      0.53      0.53     50736
+weighted avg       0.83      0.86      0.82     50736
+
+== sklearn random forest
+              precision    recall  f1-score   support
+
+    diabetes       0.59      0.10      0.17      7069
+ no diabetes       0.87      0.99      0.93     43667
+
+    accuracy                           0.86     50736
+   macro avg       0.73      0.54      0.55     50736
+weighted avg       0.83      0.86      0.82     50736
+
+== sklearn hist. gradient boosting
+              precision    recall  f1-score   support
+
+    diabetes       0.58      0.16      0.25      7069
+ no diabetes       0.88      0.98      0.93     43667
+
+    accuracy                           0.87     50736
+   macro avg       0.73      0.57      0.59     50736
+weighted avg       0.84      0.87      0.83     50736
+
+== Logistic regression (scaled)
+              precision    recall  f1-score   support
+
+    diabetes       0.53      0.16      0.25      7069
+ no diabetes       0.88      0.98      0.92     43667
+
+    accuracy                           0.86     50736
+   macro avg       0.70      0.57      0.59     50736
+weighted avg       0.83      0.86      0.83     50736
+
+== Soft voting (LR + RF + HGB)
+              precision    recall  f1-score   support
+
+    diabetes       0.59      0.14      0.22      7069
+ no diabetes       0.88      0.98      0.93     43667
+
+    accuracy                           0.87     50736
+   macro avg       0.73      0.56      0.57     50736
+weighted avg       0.84      0.87      0.83     50736
+
+== Stacking (LR + RF + HGB -> LogReg)
+              precision    recall  f1-score   support
+
+    diabetes       0.55      0.21      0.31      7069
+ no diabetes       0.88      0.97      0.93     43667
+
+    accuracy                           0.87     50736
+   macro avg       0.72      0.59      0.62     50736
+weighted avg       0.84      0.87      0.84     50736
+

@@ -1,10 +1,12 @@
 """Decision tree classifier implemented from scratch with NumPy (CART, Gini / entropy)."""
 import numpy as np
+from sklearn.base import BaseEstimator, ClassifierMixin
 
 
 class _Node:
-    def __init__(self, feature=None, threshold=None, left=None, right=None, value=None, gain=0.0):
+    def __init__(self, feature=None, threshold=None, left=None, right=None, value=None, gain=0.0, proba=None):
         self.feature, self.threshold = feature, threshold
+        self.proba = proba
         self.left, self.right = left, right
         self.value, self.gain = value, gain
 
@@ -18,7 +20,7 @@ def _impurity_from_counts(counts, criterion):
         return -np.nansum(np.where(p > 0, p * np.log2(p), 0.0), axis=1)
 
 
-class DecisionTree:
+class DecisionTree(ClassifierMixin, BaseEstimator):
     def __init__(self, max_depth=3, min_samples_split=2, criterion="gini", max_features=None, random_state=None):
         self.max_depth = max_depth
         self.min_samples_split = min_samples_split
@@ -69,35 +71,27 @@ class DecisionTree:
                 mask = X[:, j] <= t
                 return _Node(j, t, self._build(X[mask], y[mask], depth + 1),
                              self._build(X[~mask], y[~mask], depth + 1), gain=gain)
-        return _Node(value=int(np.bincount(y, minlength=self.n_classes_).argmax()))
+        counts = np.bincount(y, minlength=self.n_classes_)
+        return _Node(value=int(counts.argmax()), proba=counts / counts.sum())
 
-    def _predict_one(self, x):
+    def _leaf(self, x):
         node = self.root
-        while node.value is None:
+        while node.proba is None:
             node = node.left if x[node.feature] <= node.threshold else node.right
-        return node.value
+        return node
 
     def predict(self, X):
         X = np.asarray(X, dtype=float)
-        return self.classes_[[self._predict_one(x) for x in X]]
+        return self.classes_[self.predict_proba(X).argmax(axis=1)]
 
-    # sklearn-compatible so it works with cross_validate / GridSearchCV
-    def get_params(self, deep=True):
-        return {"max_depth": self.max_depth, "min_samples_split": self.min_samples_split,
-                "criterion": self.criterion, "max_features": self.max_features,
-                "random_state": self.random_state}
-
-    def set_params(self, **p):
-        for k, v in p.items():
-            setattr(self, k, v)
-        return self
-
-    def score(self, X, y):
-        return float(np.mean(self.predict(X) == np.asarray(y)))
+    def predict_proba(self, X):
+        X = np.asarray(X, dtype=float)
+        return np.array([self._leaf(x).proba for x in X])
 
 
-class RandomForest:
-    """Bagged ensemble of DecisionTree (bootstrap samples + random feature subsets, majority vote)."""
+
+class RandomForest(ClassifierMixin, BaseEstimator):
+    """Bagged ensemble of DecisionTree (bootstrap samples + random feature subsets, averaged class probabilities)."""
 
     def __init__(self, n_estimators=100, max_depth=6, min_samples_split=2, max_features="sqrt", random_state=None):
         self.n_estimators = n_estimators
@@ -118,20 +112,36 @@ class RandomForest:
             self.trees_.append(t.fit(X[idx], y[idx]))
         return self
 
+    def predict_proba(self, X):
+        return np.mean([t.predict_proba(X) for t in self.trees_], axis=0)
+
     def predict(self, X):
-        votes = np.stack([t.predict(X) for t in self.trees_])           # (trees, samples)
-        counts = np.stack([(votes == c).sum(axis=0) for c in self.classes_])
-        return self.classes_[counts.argmax(axis=0)]
+        return self.classes_[self.predict_proba(X).argmax(axis=1)]
 
-    def get_params(self, deep=True):
-        return {"n_estimators": self.n_estimators, "max_depth": self.max_depth,
-                "min_samples_split": self.min_samples_split, "max_features": self.max_features,
-                "random_state": self.random_state}
 
-    def set_params(self, **p):
-        for k, v in p.items():
-            setattr(self, k, v)
+
+class Subsample(ClassifierMixin, BaseEstimator):
+    """Wrap an estimator so it trains on a stratified random subset (keeps slow from-scratch models usable on big data)."""
+
+    def __init__(self, estimator, n_samples=20000, random_state=0):
+        self.estimator = estimator
+        self.n_samples = n_samples
+        self.random_state = random_state
+
+    def fit(self, X, y):
+        X, y = np.asarray(X), np.asarray(y)
+        rng = np.random.default_rng(self.random_state)
+        if len(y) > self.n_samples:
+            idx = np.concatenate([rng.choice(np.flatnonzero(y == c), int(round(self.n_samples * np.mean(y == c))),
+                                             replace=False) for c in np.unique(y)])
+            X, y = X[idx], y[idx]
+        self.estimator.fit(X, y)
+        self.classes_ = self.estimator.classes_
         return self
 
-    def score(self, X, y):
-        return float(np.mean(self.predict(X) == np.asarray(y)))
+    def predict(self, X):
+        return self.estimator.predict(X)
+
+    def predict_proba(self, X):
+        return self.estimator.predict_proba(X)
+
