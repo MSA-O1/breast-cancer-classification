@@ -5,7 +5,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 import gradio_app
 
 
-
 def test_example_flags_known_malignant_row():
     verdict, probs, plot, table = gradio_app.predict(
         gradio_app.EXAMPLE, 0, None, gradio_app.DEFAULT_T, *[0.0] * 30)
@@ -24,5 +23,5 @@ def test_manual_inputs_match_example_row():
 def test_csv_batch(tmp_path):
     path = tmp_path / "rows.csv"
     gradio_app.X.iloc[[0, 500]].to_csv(path, index=False)
-    verdict, probs, plot, table = gradio_app.predict(gradio_app.UPLOAD, 0, str(path), gradio_app.DEFAULT_T)
+    _, _, _, table = gradio_app.predict(gradio_app.UPLOAD, 0, str(path), gradio_app.DEFAULT_T)
     assert list(table["result"]) == ["MALIGNANT", "benign"]
