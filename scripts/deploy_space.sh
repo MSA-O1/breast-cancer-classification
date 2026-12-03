@@ -1,22 +1,26 @@
 #!/usr/bin/env bash
-# Push the app to a Hugging Face Space (Docker SDK). Needs HF_TOKEN and HF_SPACE ("owner/space-name").
+# Push the Gradio app to a Hugging Face Space. Needs HF_TOKEN and HF_SPACE ("owner/space-name").
 set -euo pipefail
 : "${HF_TOKEN:?HF_TOKEN not set}" "${HF_SPACE:?HF_SPACE not set}"
+GRADIO_VERSION="${GRADIO_VERSION:-6.20.0}"
 
 work="$(mktemp -d)"
-mkdir "$work/app_repo"
-cp -r app src scripts requirements.txt Dockerfile LICENSE "$work/app_repo/"
-cat > "$work/app_repo/README.md" <<README
+mkdir "$work/space"
+cp -r src scripts LICENSE "$work/space/"
+cp app/gradio_app.py "$work/space/app.py"
+cp requirements-space.txt "$work/space/requirements.txt"
+cat > "$work/space/README.md" <<README
 ---
 title: Breast Cancer Classifier
 emoji: 🩺
-sdk: docker
-app_port: 8501
+sdk: gradio
+sdk_version: ${GRADIO_VERSION}
+app_file: app.py
 pinned: false
 ---
 Educational demo of a breast cancer classifier (Wisconsin Diagnostic dataset). Not a medical device.
 README
-cd "$work/app_repo"
+cd "$work/space"
 git init -q -b main
 git config user.name "ci"
 git config user.email "ci@users.noreply.github.com"
