@@ -27,7 +27,24 @@ Takeaways:
 - The scaled linear SVM is still the best single model. This dataset is close to linearly separable, so the voting and stacking ensembles don't beat it; they land within one standard deviation.
 - Single hold-out scores are noisy on 114 test samples, so the CV column is the one to trust.
 
-## Run
+## Demo app
+A Streamlit app (`app/streamlit_app.py`) serves the tuned SVM: pick a dataset example or upload a CSV, get P(malignant),
+a per-feature contribution chart (exact SHAP values for a linear model), and an adjustable decision threshold.
+The default threshold (0.08) is tuned on out-of-fold probabilities to catch 99% of malignant cases, trading extra false alarms for fewer missed cancers.
+Educational demo only; not a medical device.
+
+```
+pip install -r requirements.txt
+python scripts/train.py
+streamlit run app/streamlit_app.py
+```
+Or with Docker: `docker build -t bc-app . && docker run -p 8501:8501 bc-app`
+
+## CI
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push: ruff lint, pytest (scratch tree/forest vs scikit-learn, model sanity),
+a quality gate (`scripts/quality_gate.py`: CV accuracy >= 0.95 and malignant recall >= 0.98 at the tuned threshold), and a Docker build.
+
+## Run experiments
 ```
 pip install -r requirements.txt
 cd src && python run_experiments.py
