@@ -10,6 +10,15 @@ for rel in ("..", "."):  # repo layout (app/..) and Space layout (app.py at root
     sys.path.insert(0, os.path.join(HERE, rel, "src"))
 import model
 
+try:  # Hugging Face's free tier runs Gradio on ZeroGPU, which refuses to start without a @spaces.GPU function.
+    import spaces
+
+    @spaces.GPU
+    def _zerogpu_placeholder():
+        return 0
+except ImportError:  # running locally / in CI
+    pass
+
 bundle = model.load()
 X, y = model.load_data()
 features = bundle["features"]
