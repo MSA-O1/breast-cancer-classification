@@ -3,10 +3,10 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
-import numpy as np  # noqa: E402
-from sklearn.model_selection import StratifiedKFold, cross_val_predict  # noqa: E402
+import numpy as np
+from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
-import model  # noqa: E402
+import model
 
 MIN_ACCURACY, MIN_RECALL_AT_TUNED_THRESHOLD = 0.95, 0.98
 

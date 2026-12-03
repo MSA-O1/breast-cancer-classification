@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
-import model  # noqa: E402
+import model
 
 st.set_page_config(page_title="Breast Cancer Classifier", page_icon="🩺", layout="wide")
 st.title("Breast cancer classifier")
