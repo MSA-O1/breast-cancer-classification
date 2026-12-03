@@ -11,8 +11,10 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier, StackingClassifier, VotingClassifier
+from sklearn.linear_model import LogisticRegression
 
-from decision_tree import DecisionTree
+from decision_tree import DecisionTree, RandomForest
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
 os.makedirs(OUT, exist_ok=True)
@@ -29,10 +31,22 @@ tree_gs = GridSearchCV(DecisionTreeClassifier(random_state=SEED),
 svm_gs = GridSearchCV(make_pipeline(StandardScaler(), SVC()),
                       {"svc__kernel": ["linear", "rbf"], "svc__C": [0.1, 1, 10]}, cv=cv).fit(X_tr, y_tr)
 
+svm = svm_gs.best_estimator_
+rf = RandomForestClassifier(300, random_state=SEED)
+gb = GradientBoostingClassifier(random_state=SEED)
 models = {
-    "From-scratch tree (depth 3)": DecisionTree(max_depth=3, min_samples_split=2),
+    "From-scratch tree (depth 3)": DecisionTree(max_depth=3),
     "sklearn tree (tuned)": tree_gs.best_estimator_,
-    "SVM (tuned)": svm_gs.best_estimator_,
+    "From-scratch random forest (100 trees)": RandomForest(100, max_depth=6, random_state=SEED),
+    "sklearn random forest": rf,
+    "sklearn gradient boosting": gb,
+    "SVM (tuned)": svm,
+    "Soft voting (SVM + RF + GB)": VotingClassifier(
+        [("svm", make_pipeline(StandardScaler(), SVC(kernel="linear", C=0.1, probability=True, random_state=SEED))),
+         ("rf", rf), ("gb", gb)], voting="soft"),
+    "Stacking (SVM + RF + GB -> LogReg)": StackingClassifier(
+        [("svm", make_pipeline(StandardScaler(), SVC(kernel="linear", C=0.1, probability=True, random_state=SEED))),
+         ("rf", rf), ("gb", gb)], final_estimator=LogisticRegression(max_iter=1000), cv=5),
 }
 print("tree params:", tree_gs.best_params_, "| svm params:", svm_gs.best_params_)
 
@@ -54,9 +68,9 @@ with open(os.path.join(OUT, "results.txt"), "w") as f:
     for name, p in preds.items():
         f.write(f"== {name}\n{classification_report(y_te, p, target_names=data.target_names)}\n")
 
-fig, axes = plt.subplots(1, len(preds), figsize=(5 * len(preds), 4))
-for ax, (name, p) in zip(axes, preds.items()):
+fig, axes = plt.subplots(2, 4, figsize=(18, 8))
+for ax, (name, p) in zip(axes.ravel(), preds.items()):
     ConfusionMatrixDisplay(confusion_matrix(y_te, p), display_labels=data.target_names).plot(ax=ax, colorbar=False)
-    ax.set_title(name, fontsize=9)
+    ax.set_title(name, fontsize=8)
 plt.tight_layout()
 plt.savefig(os.path.join(OUT, "confusion_matrices.png"), dpi=130)
