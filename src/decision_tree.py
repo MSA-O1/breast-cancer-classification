@@ -83,8 +83,9 @@ class DecisionTree:
 
     # sklearn-compatible so it works with cross_validate / GridSearchCV
     def get_params(self, deep=True):
-        return dict(max_depth=self.max_depth, min_samples_split=self.min_samples_split,
-                    criterion=self.criterion, max_features=self.max_features, random_state=self.random_state)
+        return {"max_depth": self.max_depth, "min_samples_split": self.min_samples_split,
+                "criterion": self.criterion, "max_features": self.max_features,
+                "random_state": self.random_state}
 
     def set_params(self, **p):
         for k, v in p.items():
@@ -123,9 +124,9 @@ class RandomForest:
         return self.classes_[counts.argmax(axis=0)]
 
     def get_params(self, deep=True):
-        return dict(n_estimators=self.n_estimators, max_depth=self.max_depth,
-                    min_samples_split=self.min_samples_split, max_features=self.max_features,
-                    random_state=self.random_state)
+        return {"n_estimators": self.n_estimators, "max_depth": self.max_depth,
+                "min_samples_split": self.min_samples_split, "max_features": self.max_features,
+                "random_state": self.random_state}
 
     def set_params(self, **p):
         for k, v in p.items():

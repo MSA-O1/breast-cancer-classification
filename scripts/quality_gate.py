@@ -17,5 +17,6 @@ accuracy = float(np.mean((p_mal < 0.5) == (np.asarray(y) != model.MALIGNANT)))
 threshold = model.tune_threshold(X, y)
 mal = np.asarray(y) == model.MALIGNANT
 recall = float(np.mean(p_mal[mal] >= threshold))
-print(f"accuracy={accuracy:.3f} (min {MIN_ACCURACY}) | malignant recall at t={threshold}: {recall:.3f} (min {MIN_RECALL_AT_TUNED_THRESHOLD})")
+print(f"accuracy={accuracy:.3f} (min {MIN_ACCURACY})")
+print(f"malignant recall at t={threshold}: {recall:.3f} (min {MIN_RECALL_AT_TUNED_THRESHOLD})")
 sys.exit(0 if accuracy >= MIN_ACCURACY and recall >= MIN_RECALL_AT_TUNED_THRESHOLD else 1)
